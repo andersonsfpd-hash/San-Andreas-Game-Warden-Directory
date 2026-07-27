@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>San Andreas Game Warden — Parks &amp; Wildlife Division</title>
+<link rel="icon" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Bitter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#1f3d2b;
+    --pine-dark:#122318;
+    --pine-mid:#2c5238;
+    --khaki:#c9b896;
+    --khaki-dark:#a8946a;
+    --paper:#f3eee0;
+    --paper-hi:#faf7ee;
+    --wood:#5f3d21;
+    --amber:#d69a3f;
+    --amber-dark:#b87e2a;
+    --ink:#1c2620;
+    --ink-soft:#4a5147;
+    --red:#8a3324;
+    --line: rgba(31,61,43,0.18);
+    --shadow: 0 10px 30px rgba(18,35,24,0.18);
+    --radius: 10px;
+    --font-display:'Rye', serif;
+    --font-body:'Bitter', Georgia, serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(31,61,43,0.05), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(214,154,63,0.06), transparent 40%);
+  }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;}
+  ::selection{background:var(--amber);color:var(--pine-dark);}
+
+  /* ---------- Topo pattern ---------- */
+  .topo{
+    position:absolute;inset:0;opacity:0.08;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='none' stroke='%231f3d2b' stroke-width='1'%3E%3Ccircle cx='150' cy='150' r='40'/%3E%3Ccircle cx='150' cy='150' r='75'/%3E%3Ccircle cx='150' cy='150' r='110'/%3E%3Ccircle cx='150' cy='150' r='145'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:300px 300px;
+  }
+
+  /* ---------- Header ---------- */
+  header.site-head{
+    position:relative;
+    background:linear-gradient(180deg,var(--pine-dark),var(--pine) 70%);
+    color:var(--paper-hi);
+    overflow:hidden;
+    border-bottom:6px solid var(--amber);
+  }
+  .head-inner{
+    position:relative;z-index:2;
+    max-width:1180px;margin:0 auto;
+    padding:26px 28px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+  }
+  .brand{display:flex;align-items:center;gap:18px;}
+  .brand img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.35));}
+  .brand h1{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:clamp(1.5rem,3vw,2.3rem);
+    letter-spacing:1px;
+    margin:0 0 2px;
+    color:#fff;
+  }
+  .brand p{
+    margin:0;
+    font-size:0.82rem;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--khaki);
+  }
+  .admin-controls{display:flex;align-items:center;gap:10px;}
+  .btn{
+    border:1px solid var(--amber);
+    background:transparent;
+    color:var(--paper-hi);
+    padding:9px 16px;
+    border-radius:6px;
+    font-size:0.82rem;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    transition:all .15s ease;
+    font-family:var(--font-body);
+    font-weight:600;
+  }
+  .btn:hover{background:var(--amber);color:var(--pine-dark);}
+  .btn.solid{background:var(--amber);color:var(--pine-dark);}
+  .btn.solid:hover{background:var(--amber-dark);}
+  .btn.small{padding:5px 10px;font-size:0.72rem;}
+  .btn.ghost-dark{border-color:var(--pine);color:var(--pine);}
+  .btn.ghost-dark:hover{background:var(--pine);color:#fff;}
+  .btn.danger{border-color:var(--red);color:var(--red);}
+  .btn.danger:hover{background:var(--red);color:#fff;}
+  .admin-pill{
+    font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;
+    background:rgba(214,154,63,0.18);border:1px solid var(--amber);
+    color:var(--amber);padding:5px 10px;border-radius:20px;
+  }
+
+  /* ---------- Nav ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:50;
+    background:var(--pine-dark);
+    border-bottom:2px solid var(--pine-mid);
+    box-shadow:0 4px 14px rgba(0,0,0,0.15);
+  }
+  .tabs-inner{
+    max-width:1180px;margin:0 auto;
+    display:flex;gap:2px;overflow-x:auto;
+    padding:0 16px;
+  }
+  .tab-btn{
+    background:transparent;border:none;color:var(--khaki);
+    padding:14px 18px;font-size:0.82rem;letter-spacing:1.2px;
+    text-transform:uppercase;font-weight:600;white-space:nowrap;
+    border-bottom:3px solid transparent;
+  }
+  .tab-btn:hover{color:#fff;}
+  .tab-btn.active{color:var(--amber);border-bottom-color:var(--amber);}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1180px;margin:0 auto;padding:40px 24px 90px;}
+  .view{display:none;animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .eyebrow{
+    font-family:var(--font-mono);font-size:0.72rem;letter-spacing:2.5px;
+    text-transform:uppercase;color:var(--wood);margin:0 0 6px;
+  }
+  .section-title{
+    font-family:var(--font-display);font-weight:400;
+    font-size:clamp(1.5rem,2.6vw,2.1rem);color:var(--pine-dark);margin:0;
+  }
+  .section-desc{color:var(--ink-soft);max-width:640px;font-size:0.95rem;margin-top:6px;}
+
+  .trail-divider{
+    height:14px;margin:34px 0;
+    background-image:repeating-linear-gradient(90deg,var(--khaki-dark) 0 10px, transparent 10px 20px);
+    background-position:center;background-repeat:repeat-x;background-size:20px 3px;
+    opacity:0.6;
+  }
+
+  /* ---------- Card base ---------- */
+  .card{
+    background:var(--paper-hi);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+
+  /* ---------- Uniform Roster ---------- */
+  .uniform-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+  .uniform-tab-btn{
+    padding:9px 18px;border-radius:20px;border:1px solid var(--line);
+    background:var(--paper-hi);color:var(--ink-soft);
+    font-family:var(--font-mono);font-size:0.76rem;letter-spacing:0.5px;text-transform:uppercase;
+  }
+  .uniform-tab-btn.active{background:var(--pine);color:#fff;border-color:var(--pine);}
+  .uniform-tab-add{
+    padding:9px 16px;border-radius:20px;border:1px dashed var(--amber-dark);
+    background:transparent;color:var(--wood);font-family:var(--font-mono);font-size:0.76rem;
+    text-transform:uppercase;letter-spacing:0.5px;
+  }
+
+  .uni-card{
+    background:linear-gradient(160deg,#102015,#0a160e);
+    border:1px solid rgba(140,196,150,0.18);
+    border-radius:16px;padding:28px;
+    display:grid;grid-template-columns:230px 1fr;gap:32px;
+    color:#e9f3ec;
+  }
+  @media(max-width:760px){.uni-card{grid-template-columns:1fr;}}
+
+  .uni-photo{
+    position:relative;border-radius:12px;overflow:hidden;min-height:260px;
+    background:linear-gradient(160deg,#1a3a26,#0d2015);
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(140,196,150,0.18);
+  }
+  .uni-photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+  .uni-photo-placeholder{color:rgba(233,243,236,0.32);display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .uni-photo-placeholder svg{width:46px;height:46px;opacity:0.6;}
+  .uni-photo-edit{position:absolute;bottom:10px;left:10px;right:10px;z-index:2;}
+
+  .uni-head{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;}
+  .uni-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .uni-title{font-family:var(--font-display);font-weight:400;font-size:1.7rem;color:#fbf6e8;letter-spacing:0.5px;line-height:1.2;}
+  .uni-brand{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--amber);color:var(--amber);
+    font-family:var(--font-mono);font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;
+    padding:5px 12px;border-radius:20px;width:fit-content;
+  }
+  .uni-meta-actions{display:flex;gap:6px;flex:none;}
+
+  .uni-cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+  .uni-cat-card{
+    background:rgba(255,255,255,0.03);border:1px solid rgba(140,196,150,0.16);
+    border-radius:10px;padding:14px 16px;
+  }
+  .uni-cat-label{
+    font-family:var(--font-mono);font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;
+    color:#8fd6a0;font-weight:600;margin-bottom:12px;
+  }
+  .uni-cat-nums{display:flex;gap:26px;}
+  .uni-cat-num-label{font-family:var(--font-mono);font-size:0.63rem;letter-spacing:1px;text-transform:uppercase;color:#6b8f76;margin-bottom:3px;}
+  .uni-cat-num-value{font-family:var(--font-mono);font-size:1.15rem;font-weight:700;}
+  .uni-cat-num-value.drawable{color:#e2543c;}
+  .uni-cat-num-value.texture{color:#f2efe4;}
+  .uni-cat-actions{display:flex;gap:6px;margin-top:12px;}
+
+  /* ---------- Vehicle Fleet ---------- */
+  .rank-filter{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-bottom:26px;background:var(--paper-hi);border:1px solid var(--line);
+    border-radius:8px;padding:12px 16px;
+  }
+  .rank-filter label{font-family:var(--font-mono);font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);}
+  select, input[type=text], input[type=password], input[type=number], textarea{
+    font-family:var(--font-body);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 10px;
+    background:#fff;
+    color:var(--ink);
+    font-size:0.9rem;
+  }
+  .fleet-rank-block{margin-bottom:34px;}
+  .fleet-rank-title{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1.5px;
+    font-size:0.82rem;color:var(--wood);margin-bottom:14px;
+  }
+  .fleet-rank-title .tier-dot{width:9px;height:9px;border-radius:50%;background:var(--amber);}
+  .fleet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+  .vehicle-card{overflow:hidden;}
+  .vehicle-photo{width:100%;height:150px;object-fit:cover;background:var(--khaki);}
+  .vehicle-body{padding:14px 16px 16px;}
+  .vehicle-name{font-weight:700;color:var(--pine-dark);font-size:1.02rem;margin:0 0 6px;}
+  .vehicle-rank-badge{
+    display:inline-block;font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;
+    background:var(--pine);color:var(--khaki);padding:3px 9px;border-radius:20px;margin-bottom:8px;
+  }
+  .spawn-row{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--pine-dark);border-radius:6px;padding:8px 10px;margin-top:8px;
+  }
+  .spawn-code{font-family:var(--font-mono);color:var(--amber);font-size:0.86rem;}
+  .copy-btn{background:none;border:none;color:var(--khaki);font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;}
+  .copy-btn:hover{color:#fff;}
+  .card-edit-bar{display:flex;gap:6px;padding:0 16px 14px;}
+
+  /* ---------- Laws ---------- */
+  .law-cat{margin-bottom:30px;}
+  .law-cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .law-cat-title{
+    font-family:var(--font-display);font-weight:400;font-size:1.3rem;color:var(--pine-dark);
+    border-left:5px solid var(--amber);padding-left:12px;
+  }
+  .law-item{
+    padding:14px 16px;border:1px solid var(--line);border-radius:8px;
+    background:var(--paper-hi);margin-bottom:10px;display:flex;gap:14px;justify-content:space-between;
+  }
+  .law-code{
+    font-family:var(--font-mono);font-size:0.78rem;color:#fff;background:var(--wood);
+    padding:3px 9px;border-radius:4px;flex:none;height:fit-content;
+  }
+  .law-main{flex:1;}
+  .law-title{font-weight:700;color:var(--ink);margin-bottom:3px;}
+  .law-desc{color:var(--ink-soft);font-size:0.88rem;}
+  .law-penalty{font-family:var(--font-mono);font-size:0.78rem;color:var(--red);margin-top:6px;}
+  .law-actions{display:flex;gap:6px;flex:none;}
+
+  /* ---------- SOPs ---------- */
+  .sop-toggle{display:flex;gap:10px;margin-bottom:26px;}
+  .sop-toggle button{
+    flex:1;padding:12px;border-radius:8px;border:1px solid var(--pine);
+    background:var(--paper-hi);color:var(--pine-dark);font-weight:700;
+    text-transform:uppercase;letter-spacing:1px;font-size:0.8rem;
+  }
+  .sop-toggle button.active{background:var(--pine);color:#fff;}
+  .sop-doc{
+    border:1px solid var(--line);border-radius:8px;background:var(--paper-hi);
+    margin-bottom:16px;overflow:hidden;
+  }
+  .sop-doc-head{
+    padding:14px 18px;display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;gap:10px;
+  }
+  .sop-doc-head h3{margin:0;font-size:1.02rem;color:var(--pine-dark);}
+  .sop-division{font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--wood);}
+  .sop-doc-body{padding:0 18px 18px;color:var(--ink-soft);font-size:0.92rem;white-space:pre-wrap;line-height:1.65;display:none;border-top:1px dashed var(--line);margin-top:2px;padding-top:14px;}
+  .sop-doc.open .sop-doc-body{display:block;}
+  .chevron{transition:transform .15s;}
+  .sop-doc.open .chevron{transform:rotate(90deg);}
+  .sop-doc-actions{display:flex;gap:6px;padding:0 18px 14px;}
+
+  /* ---------- Roster link section ---------- */
+  .roster-cta{
+    background:linear-gradient(135deg,var(--pine-dark),var(--pine));
+    border-radius:14px;padding:50px 40px;text-align:center;color:#fff;
+    position:relative;overflow:hidden;
+  }
+  .roster-cta h2{font-family:var(--font-display);font-weight:400;font-size:2rem;margin:0 0 10px;}
+  .roster-cta p{color:var(--khaki);max-width:500px;margin:0 auto 26px;}
+  .roster-cta a.btn{font-size:0.95rem;padding:14px 30px;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    background:var(--pine-dark);color:var(--khaki);text-align:center;
+    padding:26px 16px;font-size:0.8rem;letter-spacing:0.5px;
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(18,35,24,0.55);
+    display:none;align-items:center;justify-content:center;z-index:200;padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--paper-hi);border-radius:12px;max-width:520px;width:100%;
+    max-height:88vh;overflow-y:auto;padding:26px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  .modal h3{margin:0 0 16px;font-family:var(--font-display);font-weight:400;color:var(--pine-dark);font-size:1.4rem;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);margin-bottom:5px;font-family:var(--font-mono);}
+  .field input, .field select, .field textarea{width:100%;}
+  .field textarea{min-height:100px;resize:vertical;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .img-preview{width:100%;height:120px;object-fit:cover;border-radius:6px;margin-top:8px;background:var(--khaki);}
+  .hint{font-size:0.76rem;color:var(--ink-soft);margin-top:4px;}
+
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--ink-soft);border:1px dashed var(--line);border-radius:10px;
+  }
+
+  @media(max-width:640px){
+    .head-inner{flex-direction:column;align-items:flex-start;}
+    .admin-controls{width:100%;justify-content:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="topo"></div>
+  <div class="head-inner">
+    <div class="brand">
+      <img src="images/logo.png" alt="San Andreas Game Warden Logo">
+      <div>
+        <h1>San Andreas Game Warden</h1>
+        <p>Parks &amp; Wildlife Division · Since 1876</p>
+      </div>
+    </div>
+    <div class="admin-controls" id="adminControls"></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner" id="tabsInner">
+    <button class="tab-btn active" data-view="uniform">Uniform Roster</button>
+    <button class="tab-btn" data-view="fleet">Vehicle Fleet</button>
+    <button class="tab-btn" data-view="laws">Laws &amp; Penal Code</button>
+    <button class="tab-btn" data-view="sops">SOPs</button>
+    <button class="tab-btn" data-view="roster">Member Roster</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ UNIFORM ROSTER ============ -->
+  <section class="view active" id="view-uniform">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Field Reference</p>
+        <h2 class="section-title">Working Uniform Roster</h2>
+        <p class="section-desc">Drawable and texture references for each issued uniform. Select a uniform below to view its component breakdown.</p>
+      </div>
+      <div id="uniformHeadActions"></div>
+    </div>
+
+    <div class="uniform-tabs" id="uniformTabs"></div>
+    <div id="uniformCardWrap"></div>
+  </section>
+
+  <!-- ============ VEHICLE FLEET ============ -->
+  <section class="view" id="view-fleet">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Motor Pool</p>
+        <h2 class="section-title">Vehicle Fleet</h2>
+        <p class="section-desc">Fleet access is locked by rank. Each entry lists the in-game spawn code and minimum rank required to check out the vehicle.</p>
+      </div>
+      <div id="fleetHeadActions"></div>
+    </div>
+
+    <div class="rank-filter">
+      <label for="rankFilterSelect">Filter by rank</label>
+      <select id="rankFilterSelect"></select>
+      <span class="hint" id="rankFilterHint"></span>
+      <div style="margin-left:auto;" id="rankManageActions"></div>
+    </div>
+
+    <div id="fleetContainer"></div>
+  </section>
+
+  <!-- ============ LAWS ============ -->
+  <section class="view" id="view-laws">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Legal Reference</p>
+        <h2 class="section-title">San Andreas Laws &amp; Penal Code</h2>
+        <p class="section-desc">Wildlife, environmental, and general penal code references used by Game Wardens in the field.</p>
+      </div>
+      <div id="lawsHeadActions"></div>
+    </div>
+    <div id="lawsContainer"></div>
+  </section>
+
+  <!-- ============ SOPs ============ -->
+  <section class="view" id="view-sops">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Department Doctrine</p>
+        <h2 class="section-title">Standard Operating Procedures</h2>
+        <p class="section-desc">Main department-wide SOPs and division-specific sub-SOPs. Click a document to expand it.</p>
+      </div>
+      <div id="sopsHeadActions"></div>
+    </div>
+
+    <div class="sop-toggle">
+      <button class="active" data-sop="main">Main SOP</button>
+      <button data-sop="sub">Sub-Division SOPs</button>
+    </div>
+
+    <div id="sopMainContainer"></div>
+    <div id="sopSubContainer" style="display:none;"></div>
+  </section>
+
+  <!-- ============ ROSTER LINK ============ -->
+  <section class="view" id="view-roster">
+    <div class="roster-cta">
+      <div class="topo" style="opacity:0.06;"></div>
+      <h2>Member Roster</h2>
+      <p>Full department roster, ranks, and member records are maintained on RosterCore. Click below to open the live roster for San Andreas Game Warden.</p>
+      <a class="btn solid" href="https://www.rostercore.space/?dept=san-andreas-game-warden-5621#main-roster" target="_blank" rel="noopener">Open Live Roster ↗</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  San Andreas Game Warden · Parks &amp; Wildlife Division · Est. 1876 — Internal department reference site
+</footer>
+
+<!-- ============ LOGIN MODAL ============ -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h3>Warden Access</h3>
+    <div class="field">
+      <label for="loginPass">Access Code</label>
+      <input type="password" id="loginPass" placeholder="Enter access code">
+    </div>
+    <p class="hint" id="loginError" style="color:var(--red);display:none;">Incorrect access code.</p>
+    <div class="modal-actions">
+      <button class="btn ghost-dark" onclick="closeOverlay('loginOverlay')">Cancel</button>
+      <button class="btn solid" onclick="attemptLogin()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GENERIC FORM MODAL ============ -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <h3 id="formModalTitle">Edit</h3>
+    <div id="formModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn ghost-dark" onclick="closeOverlay('formOverlay')">Cancel</button>
+      <button class="btn solid" id="formModalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   SAGW SITE — data model, persistence, rendering, and edit tooling
+=================================================================== */
+
+const STORAGE_KEY = 'sagw_site_data_v1';
+const ADMIN_KEY = 'sagw_admin_session';
+const ACCESS_CODE = 'sagw123';
+
+const defaultData = {
+  uniforms: [
+    {
+      id:'uni1', name:'Patrol Uniform Short Sleeve', brand:'SAGW', image:'',
+      categories:[
+        {id:'c1', label:'Mask', drawable:0, texture:1},
+        {id:'c2', label:'Upper Body', drawable:0, texture:1},
+        {id:'c3', label:'Lower Body', drawable:0, texture:1},
+        {id:'c4', label:'Bags / Parachutes', drawable:0, texture:1},
+        {id:'c5', label:'Shoes', drawable:0, texture:1},
+        {id:'c6', label:'Scarfs / Chains', drawable:0, texture:1},
+        {id:'c7', label:'Shirt Accessory', drawable:0, texture:1},
+        {id:'c8', label:'Body Armor Accessory', drawable:0, texture:1},
+        {id:'c9', label:'Badges / Logos', drawable:0, texture:1},
+        {id:'c10', label:'Shirt Overlay / Jackets', drawable:0, texture:1}
+      ]
+    },
+    {
+      id:'uni2', name:'Patrol Uniform Long Sleeve', brand:'SAGW', image:'',
+      categories:[
+        {id:'c11', label:'Mask', drawable:0, texture:1},
+        {id:'c12', label:'Upper Body', drawable:0, texture:1},
+        {id:'c13', label:'Lower Body', drawable:0, texture:1},
+        {id:'c14', label:'Bags / Parachutes', drawable:0, texture:1},
+        {id:'c15', label:'Shoes', drawable:0, texture:1},
+        {id:'c16', label:'Scarfs / Chains', drawable:0, texture:1},
+        {id:'c17', label:'Shirt Accessory', drawable:0, texture:1},
+        {id:'c18', label:'Body Armor Accessory', drawable:0, texture:1},
+        {id:'c19', label:'Badges / Logos', drawable:0, texture:1},
+        {id:'c20', label:'Shirt Overlay / Jackets', drawable:0, texture:1}
+      ]
+    }
+  ],
+  ranks: [
+    {id:'r1', name:'Cadet', tier:1},
+    {id:'r2', name:'Game Warden I', tier:2},
+    {id:'r3', name:'Game Warden II', tier:3},
+    {id:'r4', name:'Senior Warden', tier:4},
+    {id:'r5', name:'Corporal', tier:5},
+    {id:'r6', name:'Sergeant', tier:6},
+    {id:'r7', name:'Lieutenant', tier:7},
+    {id:'r8', name:'Captain', tier:8},
+    {id:'r9', name:'Chief Warden', tier:9}
+  ],
+  vehicles: [
+    {id:'v1', name:'Warden Patrol Truck', spawn:'sheriff2', rankId:'r2', image:''},
+    {id:'v2', name:'Off-Road Ranger 4x4', spawn:'bifta2', rankId:'r3', image:''},
+    {id:'v3', name:'Marine Patrol Boat', spawn:'predator', rankId:'r4', image:''},
+    {id:'v4', name:'Air Support Helicopter', spawn:'polmav', rankId:'r8', image:'images/heli.jpg'},
+    {id:'v5', name:'Chief\'s Command SUV', spawn:'granger2', rankId:'r9', image:''}
+  ],
+  lawCategories: [
+    {id:'lc1', title:'Wildlife Violations', laws:[
+      {id:'l1', code:'WV-101', title:'Unlawful Take of Protected Species', desc:'Hunting, trapping, or killing a species listed as protected without a valid permit.', penalty:'Fine: $2,500–$7,500 · Up to 12 months license suspension'},
+      {id:'l2', code:'WV-104', title:'Hunting Without a License', desc:'Engaging in hunting activity without a current, valid state hunting license.', penalty:'Fine: $500–$1,500'},
+      {id:'l3', code:'WV-112', title:'Exceeding Bag Limit', desc:'Taking more fish or game than the posted daily or seasonal limit allows.', penalty:'Fine: $250 per excess animal + confiscation'}
+    ]},
+    {id:'lc2', title:'Environmental Crimes', laws:[
+      {id:'l4', code:'EC-201', title:'Illegal Dumping in Protected Waters', desc:'Disposing of waste, chemicals, or refuse in state waterways or wetlands.', penalty:'Fine: $5,000–$15,000 · Possible felony charge'},
+      {id:'l5', code:'EC-207', title:'Unauthorized Land Clearing', desc:'Clearing, burning, or excavating protected park land without a permit.', penalty:'Fine: $3,000–$10,000'}
+    ]},
+    {id:'lc3', title:'Firearms & Hunting Equipment', laws:[
+      {id:'l6', code:'FH-301', title:'Discharge of Firearm in a Safety Zone', desc:'Firing a weapon within a posted safety zone, campground, or trailhead.', penalty:'Fine: $1,000–$3,000 · Possible arrest'},
+      {id:'l7', code:'FH-305', title:'Use of Prohibited Hunting Equipment', desc:'Use of traps, explosives, or equipment banned under the state hunting code.', penalty:'Fine: $2,000 + equipment seizure'}
+    ]}
+  ],
+  sopMain: [
+    {id:'m1', title:'Department Code of Conduct', link:'', body:'All Game Wardens are expected to uphold the integrity of the Parks & Wildlife Division at all times. This includes professional communication with the public, strict adherence to chain of command, and impartial enforcement of San Andreas wildlife law. Replace this text with your department\'s full code of conduct.'},
+    {id:'m2', title:'Use of Force Policy', link:'', body:'Force is authorized only when necessary to protect life or prevent the escape of a dangerous offender, and must be proportional to the threat presented. Wardens must de-escalate whenever possible before use of force is considered. Replace this text with your full use of force policy.'},
+    {id:'m3', title:'Patrol & Response Protocol', link:'', body:'Wardens on patrol shall check in with dispatch every 30 minutes and report their location and status. Response priority is given to active poaching, injured wildlife, and public safety incidents. Replace this text with your full patrol protocol.'}
+  ],
+  sopSub: [
+    {id:'s1', division:'Air Support Unit', title:'Helicopter Patrol SOP', link:'', body:'Air units must file a flight plan with dispatch prior to takeoff and maintain radio contact at all times. Minimum altitude over populated areas is 500ft unless responding to an active incident. Replace this text with your full air unit SOP.'},
+    {id:'s2', division:'Marine Patrol Unit', title:'Water Patrol SOP', link:'', body:'Marine patrol vessels must be inspected before each shift and life vests worn at all times while underway. Boarding of civilian vessels requires probable cause or a safety check request. Replace this text with your full marine unit SOP.'},
+    {id:'s3', division:'K9 Unit', title:'Tracking & Search SOP', link:'', body:'K9 handlers must log all deployments including duration, terrain, and outcome. Dogs are not to be used for force compliance except under direct supervisor authorization. Replace this text with your full K9 unit SOP.'}
+  ]
+};
+
+let data = loadData();
+let isAdmin = sessionStorage.getItem(ADMIN_KEY) === 'true';
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      // migrate old single-uniform schema to the new multi-uniform schema
+      if(!parsed.uniforms){
+        parsed.uniforms = JSON.parse(JSON.stringify(defaultData.uniforms));
+      }
+      if(parsed.uniform) delete parsed.uniform;
+      if(Array.isArray(parsed.sopMain)) parsed.sopMain.forEach(d=>{ if(d.link===undefined) d.link=''; });
+      if(Array.isArray(parsed.sopSub)) parsed.sopSub.forEach(d=>{ if(d.link===undefined) d.link=''; });
+      return parsed;
+    }
+  }catch(e){ console.warn('Could not load saved data, using defaults.', e); }
+  return JSON.parse(JSON.stringify(defaultData));
+}
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){
+    alert('Could not save changes locally (storage may be full or blocked).');
+  }
+}
+function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
+
+/* ---------------- Tabs ---------------- */
+document.getElementById('tabsInner').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+btn.dataset.view).classList.add('active');
+});
+
+/* ---------------- Admin session / login ---------------- */
+function renderAdminControls(){
+  const el = document.getElementById('adminControls');
+  if(isAdmin){
+    el.innerHTML = `
+      <span class="admin-pill">Admin Mode</span>
+      <button class="btn" onclick="logoutAdmin()">Log Out</button>`;
+  } else {
+    el.innerHTML = `<button class="btn" onclick="openOverlay('loginOverlay')">Warden Login</button>`;
+  }
+}
+function openOverlay(id){
+  document.getElementById(id).classList.add('show');
+  if(id==='loginOverlay'){
+    document.getElementById('loginPass').value='';
+    document.getElementById('loginError').style.display='none';
+    setTimeout(()=>document.getElementById('loginPass').focus(),50);
+  }
+}
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+function attemptLogin(){
+  const val = document.getElementById('loginPass').value;
+  if(val === ACCESS_CODE){
+    isAdmin = true;
+    sessionStorage.setItem(ADMIN_KEY,'true');
+    closeOverlay('loginOverlay');
+    renderAdminControls();
+    renderAll();
+  } else {
+    document.getElementById('loginError').style.display='block';
+  }
+}
+function logoutAdmin(){
+  isAdmin = false;
+  sessionStorage.removeItem(ADMIN_KEY);
+  renderAdminControls();
+  renderAll();
+}
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') attemptLogin(); });
+
+/* ---------------- Generic modal form helper ---------------- */
+function showFormModal(title, fieldsHtml, onSave){
+  document.getElementById('formModalTitle').textContent = title;
+  document.getElementById('formModalBody').innerHTML = fieldsHtml;
+  const saveBtn = document.getElementById('formModalSave');
+  const newSave = saveBtn.cloneNode(true);
+  saveBtn.parentNode.replaceChild(newSave, saveBtn);
+  newSave.addEventListener('click', ()=>{ onSave(); });
+  openOverlay('formOverlay');
+}
+function fileToDataUrl(inputEl, cb){
+  const f = inputEl.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>cb(reader.result);
+  reader.readAsDataURL(f);
+}
+
+/* =================================================================
+   UNIFORM ROSTER
+================================================================= */
+let selectedUniformId = null;
+
+function currentUniform(){
+  if(data.uniforms.length===0) return null;
+  if(!selectedUniformId || !data.uniforms.find(u=>u.id===selectedUniformId)){
+    selectedUniformId = data.uniforms[0].id;
+  }
+  return data.uniforms.find(u=>u.id===selectedUniformId);
+}
+
+function renderUniform(){
+  document.getElementById('uniformHeadActions').innerHTML = isAdmin
+    ? `<button class="btn solid small" onclick="editUniformMeta(null)">+ Add Uniform</button>` : '';
+
+  const tabsWrap = document.getElementById('uniformTabs');
+  tabsWrap.innerHTML = '';
+  const uni = currentUniform();
+
+  data.uniforms.forEach(u=>{
+    const btn = document.createElement('button');
+    btn.className = 'uniform-tab-btn' + (uni && u.id===uni.id ? ' active' : '');
+    btn.textContent = u.name;
+    btn.onclick = ()=>{ selectedUniformId = u.id; renderUniform(); };
+    tabsWrap.appendChild(btn);
+  });
+
+  const cardWrap = document.getElementById('uniformCardWrap');
+  cardWrap.innerHTML = '';
+
+  if(!uni){
+    cardWrap.innerHTML = `<div class="empty-state">No uniforms on record yet.${isAdmin ? ' Click "Add Uniform" to create one.' : ''}</div>`;
+    return;
+  }
+
+  const card = document.createElement('div');
+  card.className = 'uni-card';
+  card.innerHTML = `
+    <div class="uni-photo">
+      ${uni.image
+        ? `<img src="${uni.image}" alt="${escapeAttr(uni.name)}">`
+        : `<div class="uni-photo-placeholder">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+           </div>`}
+      ${isAdmin ? `<div class="uni-photo-edit"><button class="btn small solid" style="width:100%;" onclick="editUniformPhoto('${uni.id}')">Change Photo</button></div>` : ''}
+    </div>
+    <div>
+      <div class="uni-head">
+        <div class="uni-title-row">
+          <div>
+            <div class="uni-title">${escapeHtml(uni.name)}</div>
+            <div class="uni-brand" style="margin-top:8px;">Brand: ${escapeHtml(uni.brand || 'SAGW')}</div>
+          </div>
+          ${isAdmin ? `<div class="uni-meta-actions">
+            <button class="btn small ghost-dark" onclick="editUniformMeta('${uni.id}')" style="border-color:rgba(233,243,236,0.3);color:#e9f3ec;">Edit Info</button>
+            <button class="btn small danger" onclick="deleteUniform('${uni.id}')">Delete</button>
+          </div>` : ''}
+        </div>
+      </div>
+      <div class="uni-cat-grid" id="uniCatGrid"></div>
+      ${isAdmin ? `<div style="margin-top:16px;"><button class="btn small solid" onclick="editCategoryItem('${uni.id}', null)">+ Add Component</button></div>` : ''}
+    </div>
+  `;
+  cardWrap.appendChild(card);
+
+  const grid = card.querySelector('#uniCatGrid');
+  if(uni.categories.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;color:rgba(233,243,236,0.5);border-color:rgba(140,196,150,0.2);">No components added yet.</div>`;
+  }
+  uni.categories.forEach(cat=>{
+    const catEl = document.createElement('div');
+    catEl.className = 'uni-cat-card';
+    catEl.innerHTML = `
+      <div class="uni-cat-label">${escapeHtml(cat.label)}</div>
+      <div class="uni-cat-nums">
+        <div>
+          <div class="uni-cat-num-label">Drawable</div>
+          <div class="uni-cat-num-value drawable">${cat.drawable}</div>
+        </div>
+        <div>
+          <div class="uni-cat-num-label">Texture</div>
+          <div class="uni-cat-num-value texture">${cat.texture}</div>
+        </div>
+      </div>
+      ${isAdmin ? `<div class="uni-cat-actions">
+        <button class="btn small ghost-dark" style="border-color:rgba(233,243,236,0.3);color:#e9f3ec;" onclick="editCategoryItem('${uni.id}','${cat.id}')">Edit</button>
+        <button class="btn small danger" onclick="deleteCategoryItem('${uni.id}','${cat.id}')">✕</button>
+      </div>` : ''}
+    `;
+    grid.appendChild(catEl);
+  });
+}
+
+function editUniformMeta(id){
+  const uni = id ? data.uniforms.find(u=>u.id===id) : {name:'', brand:'SAGW'};
+  showFormModal(id ? 'Edit Uniform Info' : 'Add Uniform', `
+    <div class="field"><label>Uniform Name</label><input type="text" id="f_uniName" value="${escapeAttr(uni.name)}" placeholder="e.g. Patrol Uniform Short Sleeve"></div>
+    <div class="field"><label>Brand</label><input type="text" id="f_uniBrand" value="${escapeAttr(uni.brand || 'SAGW')}" placeholder="e.g. SAGW"></div>
+  `, ()=>{
+    const name = document.getElementById('f_uniName').value.trim();
+    const brand = document.getElementById('f_uniBrand').value.trim();
+    if(!name){ alert('Please enter a uniform name.'); return; }
+    if(id){
+      Object.assign(uni, {name, brand});
+    } else {
+      const newUni = {id:uid('uni'), name, brand, image:'', categories:[]};
+      data.uniforms.push(newUni);
+      selectedUniformId = newUni.id;
+    }
+    saveData(); renderUniform(); closeOverlay('formOverlay');
+  });
+}
+function deleteUniform(id){
+  if(!confirm('Delete this entire uniform entry?')) return;
+  data.uniforms = data.uniforms.filter(u=>u.id!==id);
+  if(selectedUniformId===id) selectedUniformId = null;
+  saveData(); renderUniform();
+}
+
+function editUniformPhoto(id){
+  const uni = data.uniforms.find(u=>u.id===id);
+  showFormModal('Uniform Photo', `
+    <div class="field">
+      <label>Upload New Photo</label>
+      <input type="file" accept="image/*" id="f_uphoto">
+      ${uni.image ? `<img class="img-preview" id="f_uphoto_preview" src="${uni.image}">` : `<img class="img-preview" id="f_uphoto_preview" src="" style="display:none;">`}
+    </div>
+  `, ()=>{
+    const fileInput = document.getElementById('f_uphoto');
+    if(fileInput.files[0]){
+      fileToDataUrl(fileInput, url=>{ uni.image = url; saveData(); renderUniform(); closeOverlay('formOverlay'); });
+    } else {
+      closeOverlay('formOverlay');
+    }
+  });
+  document.getElementById('f_uphoto').addEventListener('change', function(){
+    fileToDataUrl(this, url=>{
+      const prev = document.getElementById('f_uphoto_preview');
+      prev.src = url; prev.style.display='block';
+    });
+  });
+}
+
+function editCategoryItem(uniId, catId){
+  const uni = data.uniforms.find(u=>u.id===uniId);
+  const cat = catId ? uni.categories.find(c=>c.id===catId) : {label:'', drawable:0, texture:1};
+  showFormModal(catId ? 'Edit Component' : 'Add Component', `
+    <div class="field"><label>Component Label</label><input type="text" id="f_catLabel" value="${escapeAttr(cat.label)}" placeholder="e.g. Upper Body"></div>
+    <div class="field"><label>Drawable</label><input type="number" id="f_catDrawable" value="${cat.drawable}"></div>
+    <div class="field"><label>Texture</label><input type="number" id="f_catTexture" value="${cat.texture}"></div>
+  `, ()=>{
+    const label = document.getElementById('f_catLabel').value.trim();
+    const drawable = parseInt(document.getElementById('f_catDrawable').value) || 0;
+    const texture = parseInt(document.getElementById('f_catTexture').value) || 0;
+    if(!label){ alert('Please enter a component label.'); return; }
+    if(catId){
+      Object.assign(cat, {label, drawable, texture});
+    } else {
+      uni.categories.push({id:uid('c'), label, drawable, texture});
+    }
+    saveData(); renderUniform(); closeOverlay('formOverlay');
+  });
+}
+function deleteCategoryItem(uniId, catId){
+  if(!confirm('Remove this component?')) return;
+  const uni = data.uniforms.find(u=>u.id===uniId);
+  uni.categories = uni.categories.filter(c=>c.id!==catId);
+  saveData(); renderUniform();
+}
+
+/* =================================================================
+   VEHICLE FLEET
+================================================================= */
+function renderRankFilterOptions(){
+  const sel = document.getElementById('rankFilterSelect');
+  const current = sel.value;
+  const ranksSorted = [...data.ranks].sort((a,b)=>a.tier-b.tier);
+  sel.innerHTML = `<option value="all">All Ranks</option>` + ranksSorted.map(r=>`<option value="${r.id}">${escapeHtml(r.name)} (Tier ${r.tier})</option>`).join('');
+  if(current) sel.value = current;
+}
+document.getElementById('rankFilterSelect').addEventListener('change', renderFleet);
+
+function renderFleet(){
+  renderRankFilterOptions();
+  document.getElementById('fleetHeadActions').innerHTML = isAdmin
+    ? `<button class="btn solid small" onclick="editVehicle(null)">+ Add Vehicle</button>` : '';
+  document.getElementById('rankManageActions').innerHTML = isAdmin
+    ? `<button class="btn small ghost-dark" onclick="manageRanks()">Manage Ranks</button>` : '';
+
+  const filterVal = document.getElementById('rankFilterSelect').value || 'all';
+  const hint = document.getElementById('rankFilterHint');
+  const ranksById = Object.fromEntries(data.ranks.map(r=>[r.id,r]));
+
+  let visibleRanks = [...data.ranks].sort((a,b)=>a.tier-b.tier);
+  if(filterVal !== 'all'){
+    const selectedTier = ranksById[filterVal] ? ranksById[filterVal].tier : 999;
+    hint.textContent = `Showing vehicles accessible to ${ranksById[filterVal] ? ranksById[filterVal].name : ''} and below.`;
+    visibleRanks = visibleRanks.filter(r=>r.tier <= selectedTier);
+  } else {
+    hint.textContent = 'Showing full fleet grouped by required rank.';
+  }
+  const visibleRankIds = new Set(visibleRanks.map(r=>r.id));
+
+  const container = document.getElementById('fleetContainer');
+  container.innerHTML = '';
+
+  if(data.vehicles.length===0){
+    container.innerHTML = `<div class="empty-state">No vehicles on record yet.</div>`;
+    return;
+  }
+
+  // group by rank, highest tier first for visual hierarchy
+  const rankOrder = [...data.ranks].sort((a,b)=>b.tier-a.tier);
+  let anyShown = false;
+  rankOrder.forEach(rank=>{
+    if(!visibleRankIds.has(rank.id)) return;
+    const vehicles = data.vehicles.filter(v=>v.rankId===rank.id);
+    if(vehicles.length===0) return;
+    anyShown = true;
+    const block = document.createElement('div');
+    block.className = 'fleet-rank-block';
+    block.innerHTML = `<div class="fleet-rank-title"><span class="tier-dot"></span>${escapeHtml(rank.name)} — Tier ${rank.tier}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'fleet-grid';
+    vehicles.forEach(v=>{
+      const card = document.createElement('div');
+      card.className = 'card vehicle-card';
+      card.innerHTML = `
+        ${v.image ? `<img class="vehicle-photo" src="${v.image}" alt="${escapeAttr(v.name)}">` : `<div class="vehicle-photo" style="display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.75rem;color:var(--wood);">No Photo</div>`}
+        <div class="vehicle-body">
+          <span class="vehicle-rank-badge">🔒 ${escapeHtml(rank.name)}+</span>
+          <h4 class="vehicle-name">${escapeHtml(v.name)}</h4>
+          <div class="spawn-row">
+            <span class="spawn-code">${escapeHtml(v.spawn)}</span>
+            <button class="copy-btn" onclick="copySpawn('${escapeAttr(v.spawn)}', this)">Copy</button>
+          </div>
+        </div>
+        ${isAdmin ? `<div class="card-edit-bar">
+          <button class="btn small ghost-dark" onclick="editVehicle('${v.id}')">Edit</button>
+          <button class="btn small danger" onclick="deleteVehicle('${v.id}')">Delete</button>
+        </div>` : ''}
+      `;
+      grid.appendChild(card);
+    });
+    block.appendChild(grid);
+    container.appendChild(block);
+  });
+  if(!anyShown){
+    container.innerHTML = `<div class="empty-state">No vehicles match this rank filter.</div>`;
+  }
+}
+function copySpawn(code, btn){
+  navigator.clipboard?.writeText(code).then(()=>{
+    const old = btn.textContent; btn.textContent = 'Copied!';
+    setTimeout(()=>btn.textContent = old, 1200);
+  }).catch(()=>{});
+}
+
+function editVehicle(id){
+  const v = id ? data.vehicles.find(x=>x.id===id) : {name:'', spawn:'', rankId: data.ranks[0]?.id || '', image:''};
+  const rankOptions = [...data.ranks].sort((a,b)=>a.tier-b.tier).map(r=>`<option value="${r.id}" ${v.rankId===r.id?'selected':''}>${escapeHtml(r.name)}</option>`).join('');
+  showFormModal(id ? 'Edit Vehicle' : 'Add Vehicle', `
+    <div class="field"><label>Vehicle Name</label><input type="text" id="f_vname" value="${escapeAttr(v.name)}" placeholder="e.g. Warden Patrol Truck"></div>
+    <div class="field"><label>Spawn Code</label><input type="text" id="f_vspawn" value="${escapeAttr(v.spawn)}" placeholder="e.g. sheriff2"></div>
+    <div class="field"><label>Minimum Rank Required</label><select id="f_vrank">${rankOptions}</select></div>
+    <div class="field">
+      <label>Vehicle Photo</label>
+      <input type="file" accept="image/*" id="f_vimage">
+      ${v.image ? `<img class="img-preview" id="f_vimage_preview" src="${v.image}">` : `<img class="img-preview" id="f_vimage_preview" src="" style="display:none;">`}
+    </div>
+  `, ()=>{
+    const name = document.getElementById('f_vname').value.trim();
+    const spawn = document.getElementById('f_vspawn').value.trim();
+    const rankId = document.getElementById('f_vrank').value;
+    if(!name || !spawn){ alert('Please enter a vehicle name and spawn code.'); return; }
+    const fileInput = document.getElementById('f_vimage');
+    const finish = (imageUrl)=>{
+      if(id){
+        Object.assign(v, {name, spawn, rankId, image: imageUrl !== undefined ? imageUrl : v.image});
+      } else {
+        data.vehicles.push({id:uid('v'), name, spawn, rankId, image: imageUrl || ''});
+      }
+      saveData(); renderFleet(); closeOverlay('formOverlay');
+    };
+    if(fileInput.files[0]){ fileToDataUrl(fileInput, url=>finish(url)); }
+    else { finish(undefined); }
+  });
+  document.getElementById('f_vimage').addEventListener('change', function(){
+    fileToDataUrl(this, url=>{
+      const prev = document.getElementById('f_vimage_preview');
+      prev.src = url; prev.style.display='block';
+    });
+  });
+}
+function deleteVehicle(id){
+  if(!confirm('Remove this vehicle from the fleet?')) return;
+  data.vehicles = data.vehicles.filter(v=>v.id!==id);
+  saveData(); renderFleet();
+}
+
+function manageRanks(){
+  renderRankManageModal();
+}
+function renderRankManageModal(){
+  const rows = [...data.ranks].sort((a,b)=>a.tier-b.tier).map(r=>`
+    <div class="field" style="display:flex;gap:8px;align-items:center;">
+      <input type="text" style="flex:1;" value="${escapeAttr(r.name)}" data-rank-id="${r.id}" class="rankNameInput">
+      <input type="number" style="width:80px;" value="${r.tier}" data-rank-id="${r.id}" class="rankTierInput">
+      <button class="btn small danger" onclick="deleteRank('${r.id}')">✕</button>
+    </div>
+  `).join('');
+  showFormModal('Manage Ranks', `
+    <p class="hint" style="margin-bottom:10px;">Higher tier number = higher rank. Vehicles unlock at their assigned rank and remain available to every higher tier.</p>
+    <div id="rankRows">${rows}</div>
+    <button class="btn small ghost-dark" style="margin-top:8px;" onclick="addRankRow()">+ Add Rank</button>
+  `, ()=>{
+    const nameInputs = document.querySelectorAll('.rankNameInput');
+    const tierInputs = document.querySelectorAll('.rankTierInput');
+    const updated = [];
+    nameInputs.forEach(inp=>{
+      const id = inp.dataset.rankId;
+      const tierInp = document.querySelector(`.rankTierInput[data-rank-id="${id}"]`);
+      const name = inp.value.trim();
+      const tier = parseInt(tierInp.value) || 1;
+      if(name) updated.push({id, name, tier});
+    });
+    document.querySelectorAll('.newRankName').forEach(inp=>{
+      const tierInp = inp.parentElement.querySelector('.newRankTier');
+      const name = inp.value.trim();
+      const tier = parseInt(tierInp.value) || 1;
+      if(name) updated.push({id:uid('r'), name, tier});
+    });
+    data.ranks = updated;
+    saveData(); renderFleet(); closeOverlay('formOverlay');
+  });
+}
+function addRankRow(){
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  wrap.style.cssText = 'display:flex;gap:8px;align-items:center;';
+  wrap.innerHTML = `
+    <input type="text" style="flex:1;" placeholder="New rank name" class="newRankName">
+    <input type="number" style="width:80px;" value="${data.ranks.length+1}" class="newRankTier">
+    <button class="btn small danger" onclick="this.parentElement.remove()">✕</button>
+  `;
+  document.getElementById('rankRows').appendChild(wrap);
+}
+function deleteRank(id){
+  const inUse = data.vehicles.some(v=>v.rankId===id);
+  if(inUse && !confirm('Vehicles are assigned to this rank. Delete anyway? (Those vehicles will be unassigned)')) return;
+  document.querySelector(`.rankNameInput[data-rank-id="${id}"]`)?.closest('.field')?.remove();
+}
+
+/* =================================================================
+   LAWS & PENAL CODE
+================================================================= */
+function renderLaws(){
+  document.getElementById('lawsHeadActions').innerHTML = isAdmin
+    ? `<button class="btn solid small" onclick="editCategory(null)">+ Add Category</button>` : '';
+
+  const container = document.getElementById('lawsContainer');
+  container.innerHTML = '';
+  if(data.lawCategories.length===0){
+    container.innerHTML = `<div class="empty-state">No law categories on record yet.</div>`;
+    return;
+  }
+  data.lawCategories.forEach(cat=>{
+    const block = document.createElement('div');
+    block.className = 'law-cat';
+    block.innerHTML = `
+      <div class="law-cat-head">
+        <h3 class="law-cat-title">${escapeHtml(cat.title)}</h3>
+        ${isAdmin ? `<div style="display:flex;gap:6px;">
+          <button class="btn small ghost-dark" onclick="editCategory('${cat.id}')">Rename</button>
+          <button class="btn small ghost-dark" onclick="editLaw('${cat.id}', null)">+ Add Law</button>
+          <button class="btn small danger" onclick="deleteCategory('${cat.id}')">Delete Category</button>
+        </div>` : ''}
+      </div>
+      <div class="law-items" id="lawItems-${cat.id}"></div>
+    `;
+    container.appendChild(block);
+    const itemsWrap = block.querySelector(`#lawItems-${cat.id}`);
+    if(cat.laws.length===0){
+      itemsWrap.innerHTML = `<div class="empty-state">No entries in this category yet.</div>`;
+    }
+    cat.laws.forEach(law=>{
+      const item = document.createElement('div');
+      item.className = 'law-item';
+      item.innerHTML = `
+        <span class="law-code">${escapeHtml(law.code)}</span>
+        <div class="law-main">
+          <div class="law-title">${escapeHtml(law.title)}</div>
+          <div class="law-desc">${escapeHtml(law.desc)}</div>
+          ${law.penalty ? `<div class="law-penalty">${escapeHtml(law.penalty)}</div>` : ''}
+        </div>
+        ${isAdmin ? `<div class="law-actions">
+          <button class="btn small ghost-dark" onclick="editLaw('${cat.id}','${law.id}')">Edit</button>
+          <button class="btn small danger" onclick="deleteLaw('${cat.id}','${law.id}')">✕</button>
+        </div>` : ''}
+      `;
+      itemsWrap.appendChild(item);
+    });
+  });
+}
+function editCategory(id){
+  const cat = id ? data.lawCategories.find(c=>c.id===id) : null;
+  showFormModal(id ? 'Rename Category' : 'Add Law Category', `
+    <div class="field"><label>Category Title</label><input type="text" id="f_catTitle" value="${cat ? escapeAttr(cat.title) : ''}" placeholder="e.g. Wildlife Violations"></div>
+  `, ()=>{
+    const title = document.getElementById('f_catTitle').value.trim();
+    if(!title){ alert('Please enter a title.'); return; }
+    if(cat){ cat.title = title; }
+    else { data.lawCategories.push({id:uid('lc'), title, laws:[]}); }
+    saveData(); renderLaws(); closeOverlay('formOverlay');
+  });
+}
+function deleteCategory(id){
+  if(!confirm('Delete this entire category and all laws inside it?')) return;
+  data.lawCategories = data.lawCategories.filter(c=>c.id!==id);
+  saveData(); renderLaws();
+}
+function editLaw(catId, lawId){
+  const cat = data.lawCategories.find(c=>c.id===catId);
+  const law = lawId ? cat.laws.find(l=>l.id===lawId) : {code:'', title:'', desc:'', penalty:''};
+  showFormModal(lawId ? 'Edit Law' : 'Add Law', `
+    <div class="field"><label>Code</label><input type="text" id="f_lawCode" value="${escapeAttr(law.code)}" placeholder="e.g. WV-101"></div>
+    <div class="field"><label>Title</label><input type="text" id="f_lawTitle" value="${escapeAttr(law.title)}" placeholder="e.g. Unlawful Take of Protected Species"></div>
+    <div class="field"><label>Description</label><textarea id="f_lawDesc">${escapeHtml(law.desc)}</textarea></div>
+    <div class="field"><label>Penalty</label><input type="text" id="f_lawPenalty" value="${escapeAttr(law.penalty)}" placeholder="e.g. Fine: $500–$1500"></div>
+  `, ()=>{
+    const code = document.getElementById('f_lawCode').value.trim();
+    const title = document.getElementById('f_lawTitle').value.trim();
+    const desc = document.getElementById('f_lawDesc').value.trim();
+    const penalty = document.getElementById('f_lawPenalty').value.trim();
+    if(!title){ alert('Please enter a title.'); return; }
+    if(lawId){ Object.assign(law, {code,title,desc,penalty}); }
+    else { cat.laws.push({id:uid('l'), code, title, desc, penalty}); }
+    saveData(); renderLaws(); closeOverlay('formOverlay');
+  });
+}
+function deleteLaw(catId, lawId){
+  if(!confirm('Delete this law entry?')) return;
+  const cat = data.lawCategories.find(c=>c.id===catId);
+  cat.laws = cat.laws.filter(l=>l.id!==lawId);
+  saveData(); renderLaws();
+}
+
+/* =================================================================
+   SOPs
+================================================================= */
+let sopView = 'main';
+document.querySelector('.sop-toggle').addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  sopView = btn.dataset.sop;
+  document.querySelectorAll('.sop-toggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sopMainContainer').style.display = sopView==='main' ? '' : 'none';
+  document.getElementById('sopSubContainer').style.display = sopView==='sub' ? '' : 'none';
+});
+
+function renderSops(){
+  document.getElementById('sopsHeadActions').innerHTML = isAdmin
+    ? `<button class="btn solid small" onclick="editSopDoc('main', null)">+ Add Main SOP</button>
+       <button class="btn small ghost-dark" onclick="editSopDoc('sub', null)">+ Add Sub-Division SOP</button>` : '';
+
+  const mainWrap = document.getElementById('sopMainContainer');
+  mainWrap.innerHTML = '';
+  if(data.sopMain.length===0) mainWrap.innerHTML = `<div class="empty-state">No main SOP documents yet.</div>`;
+  data.sopMain.forEach(doc=>mainWrap.appendChild(renderSopDoc(doc, 'main')));
+
+  const subWrap = document.getElementById('sopSubContainer');
+  subWrap.innerHTML = '';
+  if(data.sopSub.length===0) subWrap.innerHTML = `<div class="empty-state">No sub-division SOP documents yet.</div>`;
+  data.sopSub.forEach(doc=>subWrap.appendChild(renderSopDoc(doc, 'sub')));
+}
+function renderSopDoc(doc, kind){
+  const el = document.createElement('div');
+  el.className = 'sop-doc';
+  const hasLink = doc.link && doc.link.trim();
+  el.innerHTML = `
+    <div class="sop-doc-head" onclick="this.parentElement.classList.toggle('open')">
+      <div>
+        ${kind==='sub' ? `<div class="sop-division">${escapeHtml(doc.division||'')}</div>` : ''}
+        <h3>${escapeHtml(doc.title)}</h3>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        ${hasLink ? `<a class="btn small solid" href="${escapeAttr(doc.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Open Full SOP ↗</a>` : ''}
+        <span class="chevron">▶</span>
+      </div>
+    </div>
+    <div class="sop-doc-body">${escapeHtml(doc.body)}</div>
+    ${isAdmin ? `<div class="sop-doc-actions">
+      <button class="btn small ghost-dark" onclick="event.stopPropagation(); editSopDoc('${kind}','${doc.id}')">Edit</button>
+      <button class="btn small danger" onclick="event.stopPropagation(); deleteSopDoc('${kind}','${doc.id}')">Delete</button>
+    </div>` : ''}
+  `;
+  return el;
+}
+function editSopDoc(kind, id){
+  const list = kind==='main' ? data.sopMain : data.sopSub;
+  const doc = id ? list.find(d=>d.id===id) : {title:'', body:'', division:'', link:''};
+  showFormModal(id ? 'Edit SOP Document' : (kind==='main' ? 'Add Main SOP' : 'Add Sub-Division SOP'), `
+    ${kind==='sub' ? `<div class="field"><label>Division Name</label><input type="text" id="f_sopDivision" value="${escapeAttr(doc.division||'')}" placeholder="e.g. Air Support Unit"></div>` : ''}
+    <div class="field"><label>Document Title</label><input type="text" id="f_sopTitle" value="${escapeAttr(doc.title)}" placeholder="e.g. Use of Force Policy"></div>
+    <div class="field"><label>Direct SOP Link (optional)</label><input type="text" id="f_sopLink" value="${escapeAttr(doc.link||'')}" placeholder="e.g. https://docs.google.com/document/..."></div>
+    <p class="hint" style="margin-top:-8px;margin-bottom:14px;">If filled in, an "Open Full SOP" button will appear that takes people straight to this link.</p>
+    <div class="field"><label>Content</label><textarea id="f_sopBody" style="min-height:180px;">${escapeHtml(doc.body)}</textarea></div>
+  `, ()=>{
+    const title = document.getElementById('f_sopTitle').value.trim();
+    const body = document.getElementById('f_sopBody').value.trim();
+    let link = document.getElementById('f_sopLink').value.trim();
+    if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+    const division = kind==='sub' ? document.getElementById('f_sopDivision').value.trim() : undefined;
+    if(!title){ alert('Please enter a title.'); return; }
+    if(id){
+      Object.assign(doc, {title, body, link}); if(kind==='sub') doc.division = division;
+    } else {
+      const newDoc = {id:uid('s'), title, body, link}; if(kind==='sub') newDoc.division = division;
+      list.push(newDoc);
+    }
+    saveData(); renderSops(); closeOverlay('formOverlay');
+  });
+}
+function deleteSopDoc(kind, id){
+  if(!confirm('Delete this SOP document?')) return;
+  if(kind==='main') data.sopMain = data.sopMain.filter(d=>d.id!==id);
+  else data.sopSub = data.sopSub.filter(d=>d.id!==id);
+  saveData(); renderSops();
+}
+
+/* =================================================================
+   Utilities & init
+================================================================= */
+function escapeHtml(str){
+  if(str===undefined || str===null) return '';
+  return String(str).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+function escapeAttr(str){
+  if(str===undefined || str===null) return '';
+  return String(str).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+document.getElementById('loginOverlay').addEventListener('click', e=>{ if(e.target.id==='loginOverlay') closeOverlay('loginOverlay'); });
+document.getElementById('formOverlay').addEventListener('click', e=>{ if(e.target.id==='formOverlay') closeOverlay('formOverlay'); });
+
+function renderAll(){
+  renderAdminControls();
+  renderUniform();
+  renderFleet();
+  renderLaws();
+  renderSops();
+}
+renderAll();
+</script>
+</body>
+</html>
